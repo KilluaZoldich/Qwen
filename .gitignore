@@ -1,27 +1,62 @@
 ```
-# Swift/Xcode
+# Build artifacts
+*.o
+*.obj
+*.a
+*.lib
+*.so
+*.dylib
+*.dll
+*.exe
+*.out
+
+# Xcode
+*.xcodeproj/
+*.xcworkspace/
+*.pbxuser
+*.mode1v3
+*.perspectivev3
+*.xcuserstate
+*.xcscmblueprint
+build/
+DerivedData/
+
+# Swift
 *.swiftmodule
 *.swiftdoc
 *.swiftsourceinfo
-*.xcodeproj/
-*.xcworkspace/
-DerivedData/
-build/
-.swift-version
 
 # Dependencies
 Package.resolved
+Pods/
+Carthage/
+.swift-version
 
 # Environment
 .env
 .env.local
-*.env.*
+.env.*
+!.env.example
 
-# Logs and temp files
+# Logs
 *.log
-*.tmp
 
-# OS generated files
+# Temporary files
+*.tmp
+*.temp
+*~
 .DS_Store
 Thumbs.db
+
+# Testing
+.coverage
+coverage/
+htmlcov/
+.swift_test_result/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
 ```
