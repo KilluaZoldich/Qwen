@@ -1,0 +1,27 @@
+```
+# Swift/Xcode
+*.swiftmodule
+*.swiftdoc
+*.swiftsourceinfo
+*.xcodeproj/
+*.xcworkspace/
+DerivedData/
+build/
+.swift-version
+
+# Dependencies
+Package.resolved
+
+# Environment
+.env
+.env.local
+*.env.*
+
+# Logs and temp files
+*.log
+*.tmp
+
+# OS generated files
+.DS_Store
+Thumbs.db
+```
