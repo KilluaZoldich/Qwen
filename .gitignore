@@ -1,0 +1,56 @@
+```
+# Build artifacts
+*.o
+*.obj
+*.class
+*.pyc
+__pycache__/
+*.so
+*.dll
+*.exe
+*.a
+*.out
+
+# Dependencies
+node_modules/
+venv/
+.venv/
+.env
+.env.local
+.env.*
+
+# iOS/Xcode specific
+*.xcodeproj/
+*.xcworkspace/
+*.framework/
+*.app/
+*.dSYM/
+build/
+DerivedData/
+
+# Logs and temporary files
+*.log
+*.tmp
+*.swp
+*.swo
+
+# OS generated files
+.DS_Store
+Thumbs.db
+
+# Testing and coverage
+.coverage
+coverage/
+htmlcov/
+.pytest_cache/
+.mypy_cache/
+
+# Editors
+.vscode/
+.idea/
+
+# Distribution / packaging
+dist/
+target/
+.gradle/
+```

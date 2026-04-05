@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LuxeTV - IPTV Player Concept</title>
+    <style>
+        :root {
+            --bg-deep: #050505;
+            --bg-surface: #121212;
+            --bg-elevated: #1E1E1E;
+            --accent-gold: #D4AF37;
+            --accent-gold-dim: #8a7020;
+            --text-primary: #FFFFFF;
+            --text-secondary: #A0A0A0;
+            --font-main: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            --transition-smooth: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            background-color: var(--bg-deep);
+            color: var(--text-primary);
+            font-family: var(--font-main);
+            overflow: hidden; /* App-like feel */
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* --- UTILS --- */
+        .hidden { display: none !important; }
+        .fade-in { animation: fadeIn 0.6s var(--transition-smooth) forwards; }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* --- LOGIN SCREEN --- */
+        #login-view {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: radial-gradient(circle at center, #1a1a1a 0%, #000000 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+        }
+
+        .login-card {
+            background: rgba(20, 20, 20, 0.8);
+            backdrop-filter: blur(20px);
+            padding: 3rem;
+            border-radius: 20px;
+            border: 1px solid rgba(255,255,255,0.05);
+            width: 400px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+            text-align: center;
+        }
+
+        .logo {
+            font-size: 2.5rem;
+            font-weight: 700;
+            letter-spacing: 2px;
+            margin-bottom: 2rem;
+            background: linear-gradient(45deg, #fff, var(--accent-gold));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .input-group {
+            margin-bottom: 1.5rem;
+            text-align: left;
+        }
+
+        .input-group label {
+            display: block;
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            margin-bottom: 0.5rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .input-field {
+            width: 100%;
+            background: var(--bg-surface);
+            border: 1px solid #333;
+            padding: 12px 15px;
+            border-radius: 8px;
+            color: white;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .input-field:focus {
+            outline: none;
+            border-color: var(--accent-gold);
+            box-shadow: 0 0 10px rgba(212, 175, 55, 0.2);
+        }
+
+        .checkbox-container {
+            display: flex;
+            align-items: center;
+            margin-bottom: 2rem;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            cursor: pointer;
+        }
+
+        .checkbox-container input {
+            margin-right: 10px;
+            accent-color: var(--accent-gold);
+        }
+
+        .btn-primary {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, var(--accent-gold), var(--accent-gold-dim));
+            border: none;
+            border-radius: 8px;
+            color: #000;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(212, 175, 55, 0.3);
+        }
+
+        .error-msg {
+            color: #ff4d4d;
+            font-size: 0.85rem;
+            margin-top: 10px;
+            min-height: 20px;
+        }
+
+        /* --- MAIN APP LAYOUT --- */
+        #app-view {
+            display: flex;
+            height: 100vh;
+            width: 100vw;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 80px;
+            background: var(--bg-surface);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding-top: 2rem;
+            border-right: 1px solid rgba(255,255,255,0.05);
+            z-index: 10;
+        }
+
+        .nav-item {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 1.5rem;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.3s var(--transition-smooth);
+            font-size: 1.2rem;
+        }
+
+        .nav-item:hover, .nav-item.active {
+            background: rgba(212, 175, 55, 0.15);
+            color: var(--accent-gold);
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            overflow-y: auto;
+            position: relative;
+            background: var(--bg-deep);
+        }
+
+        /* Header & Search */
+        .top-bar {
+            position: sticky;
+            top: 0;
+            z-index: 20;
+            padding: 1.5rem 3rem;
+            background: linear-gradient(to bottom, var(--bg-deep) 80%, transparent);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .search-container {
+            position: relative;
+            width: 400px;
+        }
+
+        .search-input {
+            width: 100%;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid transparent;
+            padding: 12px 20px 12px 45px;
+            border-radius: 30px;
+            color: white;
+            font-size: 0.95rem;
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+        }
+
+        .search-input:focus {
+            background: rgba(255,255,255,0.1);
+            border-color: var(--accent-gold);
+            outline: none;
+            width: 420px; /* Expansion effect */
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-secondary);
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--accent-gold);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: black;
+        }
+
+        /* Hero Section */
+        .hero {
+            height: 60vh;
+            position: relative;
+            background: url('https://images.unsplash.com/photo-1626814026160-2237a95fc5a0?q=80&w=2070&auto=format&fit=crop') center/cover no-repeat;
+            display: flex;
+            align-items: flex-end;
+            padding: 3rem;
+        }
+
+        .hero-overlay {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(to top, var(--bg-deep), transparent 60%);
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 2;
+            max-width: 600px;
+        }
+
+        .hero-title {
+            font-size: 3.5rem;
+            font-weight: 800;
+            margin-bottom: 1rem;
+            line-height: 1.1;
+        }
+
+        .hero-meta {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 1.5rem;
+            color: var(--accent-gold);
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .hero-desc {
+            color: #ddd;
+            line-height: 1.6;
+            margin-bottom: 2rem;
+            font-size: 1.1rem;
+        }
+
+        .btn-play {
+            padding: 12px 30px;
+            background: white;
+            color: black;
+            border: none;
+            border-radius: 6px;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            transition: transform 0.2s;
+        }
+        
+        .btn-play:hover { transform: scale(1.05); }
+
+        /* Categories & Grid */
+        .section-title {
+            padding: 0 3rem;
+            margin-top: 2rem;
+            margin-bottom: 1rem;
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .genre-tags {
+            display: flex;
+            gap: 10px;
+            overflow-x: auto;
+            padding: 0 3rem 1rem 3rem;
+            scrollbar-width: none;
+        }
+        
+        .genre-tag {
+            padding: 6px 16px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 20px;
+            font-size: 0.85rem;
+            white-space: nowrap;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .genre-tag:hover, .genre-tag.active {
+            background: var(--accent-gold);
+            color: black;
+        }
+
+        .content-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 20px;
+            padding: 0 3rem 3rem 3rem;
+        }
+
+        .card {
+            background: var(--bg-surface);
+            border-radius: 12px;
+            overflow: hidden;
+            transition: transform 0.3s var(--transition-smooth), box-shadow 0.3s;
+            cursor: pointer;
+            position: relative;
+            aspect-ratio: 2/3;
+        }
+
+        .card:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            z-index: 5;
+        }
+
+        .card-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            opacity: 0.8;
+            transition: opacity 0.3s;
+        }
+
+        .card:hover .card-img { opacity: 1; }
+
+        .card-info {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(to top, black, transparent);
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .card:hover .card-info { opacity: 1; }
+
+        .card-title {
+            font-size: 0.95rem;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .card-meta {
+            font-size: 0.75rem;
+            color: var(--accent-gold);
+            display: flex;
+            justify-content: space-between;
+        }
+
+        /* Search Results Overlay */
+        #search-results {
+            position: absolute;
+            top: 70px;
+            left: 3rem;
+            width: 400px;
+            background: var(--bg-elevated);
+            border-radius: 12px;
+            padding: 1rem;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+            border: 1px solid rgba(255,255,255,0.1);
+            z-index: 30;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .result-item {
+            display: flex;
+            gap: 10px;
+            padding: 10px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .result-item:hover { background: rgba(255,255,255,0.05); }
+
+        .result-thumb {
+            width: 40px;
+            height: 60px;
+            background: #333;
+            border-radius: 4px;
+            object-fit: cover;
+        }
+
+        .result-details h4 { font-size: 0.9rem; margin-bottom: 4px; }
+        .result-details p { font-size: 0.75rem; color: var(--text-secondary); }
+
+        /* Loading Spinner */
+        .spinner {
+            border: 3px solid rgba(255,255,255,0.1);
+            border-top: 3px solid var(--accent-gold);
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            animation: spin 1s linear infinite;
+            display: inline-block;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+    </style>
+</head>
+<body>
+
+    <!-- LOGIN VIEW -->
+    <div id="login-view">
+        <div class="login-card fade-in">
+            <div class="logo">LUXE TV</div>
+            <form id="login-form">
+                <div class="input-group">
+                    <label>Server URL</label>
+                    <input type="text" id="url" class="input-field" placeholder="http://line.iptv-service.com:8080" value="http://demo.xtream-codes.com">
+                </div>
+                <div class="input-group">
+                    <label>Username</label>
+                    <input type="text" id="username" class="input-field" placeholder="Username" value="demo">
+                </div>
+                <div class="input-group">
+                    <label>Password</label>
+                    <input type="password" id="password" class="input-field" placeholder="Password" value="demo">
+                </div>
+                
+                <label class="checkbox-container">
+                    <input type="checkbox" id="remember-me"> Ricorda credenziali
+                </label>
+
+                <button type="submit" class="btn-primary" id="login-btn">Accedi</button>
+                <div class="error-msg" id="login-error"></div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MAIN APP VIEW -->
+    <div id="app-view" class="hidden">
+        <!-- Sidebar -->
+        <nav class="sidebar">
+            <div class="nav-item active" title="Home">🏠</div>
+            <div class="nav-item" title="Live TV">📺</div>
+            <div class="nav-item" title="Film">🎬</div>
+            <div class="nav-item" title="Serie TV">🍿</div>
+            <div class="nav-item" title="Impostazioni" style="margin-top: auto; margin-bottom: 2rem;" onclick="logout()">⚙️</div>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Top Bar -->
+            <header class="top-bar">
+                <div class="search-container">
+                    <span class="search-icon">🔍</span>
+                    <input type="text" class="search-input" id="global-search" placeholder="Cerca film, serie, canali...">
+                    <div id="search-results" class="hidden"></div>
+                </div>
+                <div class="user-profile">
+                    <span style="font-size: 0.9rem; color: var(--text-secondary);">Premium Plan</span>
+                    <div class="avatar">U</div>
+                </div>
+            </header>
+
+            <!-- Dynamic Content Area -->
+            <div id="content-area">
+                <!-- Hero Section -->
+                <section class="hero">
+                    <div class="hero-overlay"></div>
+                    <div class="hero-content fade-in">
+                        <div class="hero-meta">
+                            <span>IMDb 8.9</span> • <span>4K Ultra HD</span> • <span>Drama</span>
+                        </div>
+                        <h1 class="hero-title">Succession</h1>
+                        <p class="hero-desc">La famiglia Roy controlla uno dei più grandi imperi mediatici al mondo. Mentre la salute del patriarca declina, i figli iniziano una lotta spietata per il potere.</p>
+                        <button class="btn-play">▶ Riproduci</button>
+                    </div>
+                </section>
+
+                <!-- Genres Filter -->
+                <div class="section-title">
+                    <span>Esplora per Genere</span>
+                </div>
+                <div class="genre-tags" id="genre-list">
+                    <!-- Generated via JS -->
+                </div>
+
+                <!-- Content Rows -->
+                <div class="section-title">
+                    <span>Trending Ora</span>
+                    <span style="font-size: 0.8rem; color: var(--accent-gold); cursor: pointer;">Vedi tutto →</span>
+                </div>
+                <div class="content-grid" id="trending-grid">
+                    <!-- Cards generated via JS -->
+                </div>
+
+                <div class="section-title">
+                    <span>Nuove Uscite Cinema</span>
+                </div>
+                <div class="content-grid" id="new-releases-grid">
+                    <!-- Cards generated via JS -->
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // --- DATA MOCKS ---
+        const GENRES = ["Action", "Comedy", "Drama", "Horror", "Sci-Fi", "Thriller", "Romance", "Documentary", "Animation", "Crime", "Fantasy", "Adventure", "Mystery", "War", "Western", "Music", "Family", "History"];
+        
+        const MOCK_CONTENT = [
+            { id: 1, title: "Dune: Part Two", year: 2024, rating: 8.8, genre: "Sci-Fi", img: "https://image.tmdb.org/t/p/w500/1pdfLvkbY9ohJlCjQH2CZjjYVvJ.jpg" },
+            { id: 2, title: "Oppenheimer", year: 2023, rating: 8.6, genre: "Drama", img: "https://image.tmdb.org/t/p/w500/8Gxv8gSFCU0XGDykEGv7zR1n2ua.jpg" },
+            { id: 3, title: "The Batman", year: 2022, rating: 7.8, genre: "Action", img: "https://image.tmdb.org/t/p/w500/74xTEgt7R36Fpooo50r9T25onhq.jpg" },
+            { id: 4, title: "Interstellar", year: 2014, rating: 8.7, genre: "Sci-Fi", img: "https://image.tmdb.org/t/p/w500/gEU2QniL6C8z1tW45kQfXq5oOQy.jpg" },
+            { id: 5, title: "Pulp Fiction", year: 1994, rating: 8.9, genre: "Crime", img: "https://image.tmdb.org/t/p/w500/d5iIlFn5s0ImszYzBPb8JPIfbXD.jpg" },
+            { id: 6, title: "Inception", year: 2010, rating: 8.8, genre: "Action", img: "https://image.tmdb.org/t/p/w500/9gk7admal4ZLcnwnCSymAdHdvUG.jpg" },
+            { id: 7, title: "The Godfather", year: 1972, rating: 9.2, genre: "Crime", img: "https://image.tmdb.org/t/p/w500/3bhkrj58Vtu7enYsRolD1fZdja1.jpg" },
+            { id: 8, title: "Stranger Things", year: 2016, rating: 8.7, genre: "Sci-Fi", img: "https://image.tmdb.org/t/p/w500/49WJfeN0moxb9IPfGn8AIqMGskD.jpg" },
+            { id: 9, title: "Breaking Bad", year: 2008, rating: 9.5, genre: "Drama", img: "https://image.tmdb.org/t/p/w500/ggFHVNu6YYI5L9pCfOacjizRGt.jpg" },
+            { id: 10, title: "Game of Thrones", year: 2011, rating: 9.3, genre: "Fantasy", img: "https://image.tmdb.org/t/p/w500/u3bZgnGQ9TWAZQv92DPyZMeNgwo.jpg" },
+            { id: 11, title: "The Crown", year: 2016, rating: 8.6, genre: "Drama", img: "https://image.tmdb.org/t/p/w500/1XS1oqL89opfnbGlb8w1CnUH4ls.jpg" },
+            { id: 12, title: "Black Mirror", year: 2011, rating: 8.8, genre: "Sci-Fi", img: "https://image.tmdb.org/t/p/w500/7PcJZ4u6J6v6v6v6v6v6v6v6v6.jpg" } // Placeholder
+        ];
+
+        // --- STATE MANAGEMENT ---
+        let currentFilter = "All";
+
+        // --- INIT ---
+        document.addEventListener('DOMContentLoaded', () => {
+            checkRememberedCredentials();
+            renderGenres();
+            renderGrid(MOCK_CONTENT, 'trending-grid');
+            renderGrid([...MOCK_CONTENT].reverse(), 'new-releases-grid'); // Fake reverse for variety
+            setupSearch();
+        });
+
+        // --- LOGIN LOGIC ---
+        function checkRememberedCredentials() {
+            const saved = localStorage.getItem('luxeTvCredentials');
+            if (saved) {
+                const creds = JSON.parse(saved);
+                document.getElementById('url').value = creds.url;
+                document.getElementById('username').value = creds.username;
+                document.getElementById('password').value = creds.password;
+                document.getElementById('remember-me').checked = true;
+            }
+        }
+
+        document.getElementById('login-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('login-btn');
+            const errorDiv = document.getElementById('login-error');
+            
+            // UI Loading State
+            const originalText = btn.innerText;
+            btn.innerHTML = '<span class="spinner"></span> Connessione...';
+            btn.disabled = true;
+            errorDiv.innerText = '';
+
+            // Simulate Network Request
+            setTimeout(() => {
+                const url = document.getElementById('url').value;
+                const user = document.getElementById('username').value;
+                const pass = document.getElementById('password').value;
+                const remember = document.getElementById('remember-me').checked;
+
+                if(!url || !user || !pass) {
+                    errorDiv.innerText = "Compila tutti i campi.";
+                    resetBtn(btn, originalText);
+                    return;
+                }
+
+                // Save credentials if requested
+                if (remember) {
+                    localStorage.setItem('luxeTvCredentials', JSON.stringify({ url, username: user, password: pass }));
+                } else {
+                    localStorage.removeItem('luxeTvCredentials');
+                }
+
+                // Success Transition
+                document.getElementById('login-view').classList.add('hidden');
+                document.getElementById('app-view').classList.remove('hidden');
+                document.getElementById('app-view').classList.add('fade-in');
+                
+                // In a real app, we would fetch the playlist here
+                console.log(`Logged in to ${url} as ${user}`);
+            }, 1500);
+        });
+
+        function resetBtn(btn, text) {
+            btn.innerText = text;
+            btn.disabled = false;
+        }
+
+        function logout() {
+            if(confirm("Esci dall'app?")) {
+                location.reload();
+            }
+        }
+
+        // --- RENDERING ---
+        function renderGenres() {
+            const container = document.getElementById('genre-list');
+            let html = `<div class="genre-tag active" data-genre="All">Tutti</div>`;
+            GENRES.forEach(g => {
+                html += `<div class="genre-tag" data-genre="${g}">${g}</div>`;
+            });
+            container.innerHTML = html;
+
+            // Add click listeners
+            container.querySelectorAll('.genre-tag').forEach(tag => {
+                tag.addEventListener('click', () => {
+                    document.querySelectorAll('.genre-tag').forEach(t => t.classList.remove('active'));
+                    tag.classList.add('active');
+                    currentFilter = tag.dataset.genre;
+                    filterContent();
+                });
+            });
+        }
+
+        function renderGrid(data, containerId) {
+            const container = document.getElementById(containerId);
+            container.innerHTML = '';
+            
+            data.forEach(item => {
+                const card = document.createElement('div');
+                card.className = 'card fade-in';
+                card.innerHTML = `
+                    <img src="${item.img}" alt="${item.title}" class="card-img" onerror="this.src='https://via.placeholder.com/200x300?text=No+Image'">
+                    <div class="card-info">
+                        <div class="card-title">${item.title}</div>
+                        <div class="card-meta">
+                            <span>${item.year}</span>
+                            <span style="color: #ffd700">★ ${item.rating}</span>
+                        </div>
+                    </div>
+                `;
+                // Click simulation
+                card.addEventListener('click', () => {
+                    alert(`Apri dettagli per: ${item.title}\n(Qui si aprirebbe il player o la scheda metadata completa)`);
+                });
+                container.appendChild(card);
+            });
+        }
+
+        function filterContent() {
+            if (currentFilter === "All") {
+                renderGrid(MOCK_CONTENT, 'trending-grid');
+            } else {
+                const filtered = MOCK_CONTENT.filter(i => i.genre === currentFilter);
+                renderGrid(filtered, 'trending-grid');
+            }
+        }
+
+        // --- SEARCH OPTIMIZATION ---
+        function setupSearch() {
+            const input = document.getElementById('global-search');
+            const resultsBox = document.getElementById('search-results');
+            let debounceTimer;
+
+            input.addEventListener('input', (e) => {
+                const query = e.target.value.toLowerCase().trim();
+                clearTimeout(debounceTimer);
+
+                if (query.length < 2) {
+                    resultsBox.classList.add('hidden');
+                    return;
+                }
+
+                // Debounce for performance
+                debounceTimer = setTimeout(() => {
+                    performSearch(query);
+                }, 300);
+            });
+
+            // Close search when clicking outside
+            document.addEventListener('click', (e) => {
+                if (!e.target.closest('.search-container')) {
+                    resultsBox.classList.add('hidden');
+                }
+            });
+        }
+
+        function performSearch(query) {
+            const resultsBox = document.getElementById('search-results');
+            const filtered = MOCK_CONTENT.filter(item => 
+                item.title.toLowerCase().includes(query) || 
+                item.genre.toLowerCase().includes(query)
+            );
+
+            if (filtered.length === 0) {
+                resultsBox.innerHTML = '<div style="padding:10px; color:#666; text-align:center;">Nessun risultato trovato</div>';
+            } else {
+                resultsBox.innerHTML = filtered.map(item => `
+                    <div class="result-item">
+                        <img src="${item.img}" class="result-thumb" onerror="this.src='https://via.placeholder.com/40x60'">
+                        <div class="result-details">
+                            <h4>${item.title}</h4>
+                            <p>${item.year} • ${item.genre} • IMDb ${item.rating}</p>
+                        </div>
+                    </div>
+                `).join('');
+            }
+            resultsBox.classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>
